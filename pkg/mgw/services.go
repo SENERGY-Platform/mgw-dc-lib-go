@@ -35,6 +35,7 @@ func (this *Client[T]) RegisterService(serviceLocalId string, f ServiceFunc[T], 
 		D:       d,
 		LocalId: serviceLocalId,
 	})
+	this.servicesMux.Unlock()
 	if d != nil {
 		go func() {
 			init := false

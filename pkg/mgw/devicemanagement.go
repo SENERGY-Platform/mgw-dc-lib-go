@@ -70,8 +70,15 @@ func (this *Client[T]) DeleteDevice(deviceId string) (err error) {
 	return
 }
 
+// GetDevices returns a copy, so callers can range over it while devices change.
 func (this *Client[T]) GetDevices() (devices map[string]T) {
-	return this.devices
+	this.devicesMux.Lock()
+	defer this.devicesMux.Unlock()
+	devices = make(map[string]T, len(this.devices))
+	for id, d := range this.devices {
+		devices[id] = d
+	}
+	return devices
 }
 
 func (this *Client[T]) sendDeviceUpdate(info DeviceInfoUpdate) error {

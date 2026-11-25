@@ -75,12 +75,14 @@ func (this *Client[T]) stopListenToDeviceCommands(deviceId string) error {
 
 func (this *Client[T]) handle(deviceId string, serviceId string, command Command) {
 	var handler ServiceFunc[T]
+	this.servicesMux.Lock()
 	for i := range this.services {
 		if this.services[i].LocalId == serviceId {
 			handler = this.services[i].F
 			break
 		}
 	}
+	this.servicesMux.Unlock()
 	if handler == nil {
 		errMsg := "unknown service" + serviceId
 		log.Println("ERROR: " + errMsg)
