@@ -1,14 +1,14 @@
 module github.com/SENERGY-Platform/mgw-dc-lib-go
 
-go 1.19
+go 1.27
 
 require (
-	github.com/eclipse/paho.mqtt.golang v1.4.2
-	golang.org/x/exp v0.0.0-20221114191408-850992195362
+	github.com/eclipse/paho.mqtt.golang v1.5.2
+	golang.org/x/exp v0.0.0-20261128033645-f63ec7c7eed0
 )
 
 require (
-	github.com/gorilla/websocket v1.4.2 // indirect
-	golang.org/x/net v0.0.0-20200425230154-ff2c4b7c35a0 // indirect
-	golang.org/x/sync v0.0.0-20210220032951-036812b2e83c // indirect
+	github.com/gorilla/websocket v1.5.3 // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
 )
