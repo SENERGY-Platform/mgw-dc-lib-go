@@ -18,6 +18,7 @@ package mgw
 
 import (
 	"encoding/json"
+	"errors"
 	"golang.org/x/exp/maps"
 	"log"
 	"sync"
@@ -60,6 +61,12 @@ func (this *Client[T]) RegisterService(serviceLocalId string, f ServiceFunc[T], 
 						go func() {
 							defer eventWg.Done()
 							result, err := f(d, nil)
+							if errors.Is(err, ErrSkipEvent) {
+								if this.debug {
+									log.Println("DEBUG: event for service " + serviceLocalId + " skipped: " + err.Error())
+								}
+								return
+							}
 							if err != nil {
 								errMsg := "event for service " + serviceLocalId + " got error " + err.Error()
 								log.Println("ERROR: " + errMsg)

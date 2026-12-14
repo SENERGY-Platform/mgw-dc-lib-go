@@ -17,6 +17,7 @@
 package mgw
 
 import (
+	"errors"
 	paho "github.com/eclipse/paho.mqtt.golang"
 	"time"
 )
@@ -45,6 +46,13 @@ type Service[T Device] struct {
 }
 
 type ServiceFunc[T Device] func(device T, input interface{}) (result interface{}, err error)
+
+// ErrSkipEvent, returned by a scheduled service function (alone or wrapped),
+// makes the client skip this tick for that device: it sends neither an event
+// nor a device error. The service function takes over reporting the failure,
+// e.g. to report only a run of failures instead of every single one.
+// A command handled by the same function still answers with a command error.
+var ErrSkipEvent = errors.New("event skipped")
 
 // {"method": "set", "device_id": "x2gHd2fwdxjUR_lmee3bLw-5ecf7fb0bf6d", "data": {"name": "airSensor", "state": "online", "device_type": "urn:infai:ses:device-type:a8cbd322-9d8c-4f4c-afec-ae4b7986b6ed"}}
 type DeviceInfoUpdate struct {

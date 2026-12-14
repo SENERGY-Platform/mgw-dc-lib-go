@@ -18,6 +18,7 @@ package mgw
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -70,4 +71,26 @@ func TestGetDevicesWhileDevicesChange(t *testing.T) {
 		}
 	}()
 	wg.Wait()
+}
+
+func TestScheduledServiceSkipsEvent(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	// No MQTT client: sending an event or a device error would panic on the
+	// nil client, so reaching the second call proves the first sent nothing.
+	client := &Client[testDevice]{ctx: ctx, devices: map[string]testDevice{"d": {id: "d"}}}
+	calls := make(chan struct{}, 2)
+	f := func(testDevice, interface{}) (interface{}, error) {
+		calls <- struct{}{}
+		return nil, fmt.Errorf("read failed: %w", ErrSkipEvent)
+	}
+	d := 10 * time.Millisecond
+	client.RegisterService("a", f, &d)
+	for i := 0; i < 2; i++ {
+		select {
+		case <-calls:
+		case <-time.After(time.Second):
+			t.Fatalf("service called %d times, want 2", i)
+		}
+	}
 }
