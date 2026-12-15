@@ -29,10 +29,17 @@ const Offline State = "offline"
 
 // {"name": "airSensor", "state": "online", "device_type": "urn:infai:ses:device-type:a8cbd322-9d8c-4f4c-afec-ae4b7986b6ed"}
 type DeviceInfo struct {
-	Id         string `json:"-"`
-	Name       string `json:"name"`
-	State      State  `json:"state"`
-	DeviceType string `json:"device_type"`
+	Id         string      `json:"-"`
+	Name       string      `json:"name"`
+	State      State       `json:"state"`
+	DeviceType string      `json:"device_type"`
+	Attributes []Attribute `json:"attributes,omitempty"`
+}
+
+// Attribute is a key/value pair attached to a device. Both fields are required by the device manager.
+type Attribute struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
 }
 
 type Device interface {
